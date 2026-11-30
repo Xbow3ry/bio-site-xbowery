@@ -1,7 +1,9 @@
 (function(){
   const audio = new Audio();
-  audio.preload = "auto";
+  audio.preload = "none";
   const $ = id => document.getElementById(id);
+  const entry = $("enter");
+  let entered = !entry;
   const title = $("title"), artist = $("artist"), cover = $("cover"), coverImg = $("coverImg");
   const playBtn = $("play"), playIcon = $("playIcon"), fill = $("fill"), time = $("time"), bar = $("bar");
   const vol = $("vol"), vnum = $("vnum"), mute = $("mute"), muteIcon = $("muteIcon");
@@ -69,7 +71,7 @@
   }
 
   function play(){
-    if (dead) return;
+    if (dead || !entered) return;
     ensureGain();
     if (actx && actx.state === "suspended") actx.resume().catch(() => {});
     const p = audio.play();
@@ -97,6 +99,7 @@
 
   function setIcon(playing){
     playIcon.setAttribute("d", playing ? PAUSE : PLAY);
+    playBtn.setAttribute("aria-label", playing ? "Пауза" : "Играть");
     cover.classList.toggle("playing", playing);
   }
 
@@ -173,11 +176,21 @@
     navigator.mediaSession.setActionHandler("nexttrack", () => next(false));
   }
 
-  next(false);
-  setTimeout(() => { if (audio.paused && !userPaused) play(); }, 1000);
+  refill(-1);
+  load(queue.pop());
+  if (entry){
+    entry.addEventListener("click", () => {
+      entered = true;
+      play();
+    }, { once: true });
+  } else {
+    play();
+    setTimeout(() => { if (audio.paused && !userPaused) play(); }, 1000);
+  }
   addEventListener("focus", () => { if (audio.paused && !userPaused && !waiting) play(); });
   const kick = e => {
     if (e.target && e.target.closest && e.target.closest(".win-box")) return;
+    if (!entered) return;
     if (!userPaused && audio.paused) play();
     if (!audio.paused) off();
   };

@@ -13,7 +13,6 @@
     if (pts.length && innerWidth === lastW){
       for (const p of pts) p.y = p.y * nh / h;
       h = c.height = nh;
-      if (still) frame();
       return;
     }
     lastW = innerWidth;
@@ -32,15 +31,19 @@
   function frame(){
     ctx.clearRect(0, 0, w, h);
     const link = 130 * dpr;
+    const linkSquared = link * link;
+    const pushRadius = 140 * dpr;
+    const pushSquared = pushRadius * pushRadius;
     for (const p of pts){
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
       const dx = p.x - mouse.x, dy = p.y - mouse.y;
-      const d = Math.hypot(dx, dy);
-      if (d < 140 * dpr && d > 0){
-        p.x += dx / d * .6 * dpr;
-        p.y += dy / d * .6 * dpr;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared > 0 && distanceSquared < pushSquared){
+        const push = .6 * dpr / Math.sqrt(distanceSquared);
+        p.x += dx * push;
+        p.y += dy * push;
       }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -50,8 +53,10 @@
     for (let i = 0; i < pts.length; i++){
       for (let j = i + 1; j < pts.length; j++){
         const a = pts[i], b = pts[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < link){
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const distanceSquared = dx * dx + dy * dy;
+        if (distanceSquared < linkSquared){
+          const d = Math.sqrt(distanceSquared);
           ctx.strokeStyle = "rgba(255,255,255," + (.18 * (1 - d / link)) + ")";
           ctx.lineWidth = dpr * .6;
           ctx.beginPath();

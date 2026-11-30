@@ -48,19 +48,22 @@
     add(row);
   });
 
-  PC_PHOTOS.forEach((src, i) => {
-    const fig = el("figure", "pc-fig");
-    fig.style.setProperty("--r", (i % 2 ? 1.4 : -1.6) + "deg");
-    const img = new Image();
-    img.alt = "";
-    img.draggable = false;
-    img.decoding = "async";
-    img.addEventListener("load", () => { fig.classList.add("ok"); ph.classList.toggle("solo", ph.querySelectorAll(".ok").length === 1); });
-    img.addEventListener("error", () => { fig.remove(); ph.classList.toggle("solo", ph.querySelectorAll(".ok").length === 1); });
-    img.src = src;
-    fig.appendChild(img);
-    ph.appendChild(fig);
-  });
+  function loadPhotos(){
+    if (ph.children.length) return;
+    PC_PHOTOS.forEach((src, i) => {
+      const fig = el("figure", "pc-fig");
+      fig.style.setProperty("--r", (i % 2 ? 1.4 : -1.6) + "deg");
+      const img = new Image();
+      img.alt = "";
+      img.draggable = false;
+      img.decoding = "async";
+      img.addEventListener("load", () => { fig.classList.add("ok"); ph.classList.toggle("solo", ph.querySelectorAll(".ok").length === 1); });
+      img.addEventListener("error", () => { fig.remove(); ph.classList.toggle("solo", ph.querySelectorAll(".ok").length === 1); });
+      img.src = src;
+      fig.appendChild(img);
+      ph.appendChild(fig);
+    });
+  }
 
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -99,6 +102,7 @@
     if (!root.hidden) return;
     last = document.activeElement;
     root.hidden = false;
+    loadPhotos();
     html.classList.add("pc-lock");
     behind.forEach(n => n.inert = true);
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("show")));

@@ -3,8 +3,8 @@ const BIRTH_MONTH = 11;
 const BIRTH_DAY = 6;
 const BIRTH_HOUR_MSK = 7;
 const ENTER_SCREEN = true;
-const SHOW_TG = false;
-const TG_USER = "";
+const SHOW_TG = true;
+const TG_USER = "lowaid";
 const STEAM_ID = "Xbowery";
 
 const PHOTOS = [

@@ -1,75 +1,110 @@
 (function(){
-  const POOL = PHOTOS;
   const slots = Array.from(document.querySelectorAll(".scatter .ph-in"));
-  const FX = ["soft", "soft", "rise"];
+  const visible = new Set();
   const showing = new Set();
-  let order = POOL.map((_, i) => i).sort(() => Math.random() - .5);
-  let cursor = 0;
+  const pending = new Set();
+  const effects = ["soft", "soft", "rise"];
+  const calm = matchMedia("(prefers-reduced-motion:reduce)");
+  let order = [];
 
   function nextIndex(){
-    for (let tries = 0; tries < POOL.length * 2; tries++){
-      if (cursor >= order.length){
-        order = POOL.map((_, i) => i).sort(() => Math.random() - .5);
-        cursor = 0;
+    if (!order.length){
+      order = PHOTOS.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
       }
-      const i = order[cursor++];
-      if (!showing.has(i)) return i;
+    }
+    const position = order.findIndex(i => !showing.has(i));
+    if (position !== -1) return order.splice(position, 1)[0];
+    if (showing.size < PHOTOS.length){
+      order = [];
+      return nextIndex();
     }
     return -1;
   }
 
   function clearOld(slot, keep){
-    Array.from(slot.querySelectorAll("img")).forEach(x => {
-      if (x !== keep){ showing.delete(+x.dataset.i); x.remove(); }
+    slot.querySelectorAll("img").forEach(img => {
+      if (img === keep) return;
+      showing.delete(Number(img.dataset.index));
+      img.remove();
     });
   }
 
-  function show(slot, first){
+  function show(slot){
+    if (!visible.has(slot) || pending.has(slot) || document.hidden) return;
     const i = nextIndex();
     if (i < 0) return;
-    showing.add(i);
+
     const img = new Image();
     img.alt = "";
     img.decoding = "async";
     img.draggable = false;
-    img.dataset.i = i;
+    img.dataset.index = i;
+    pending.add(slot);
+    showing.add(i);
+
     img.onload = () => {
-      if (first){
-        img.className = "fx-fade";
-        slot.appendChild(img);
+      pending.delete(slot);
+      if (!visible.has(slot)){
+        showing.delete(i);
         return;
       }
-      const fx = FX[Math.floor(Math.random() * FX.length)];
-      img.className = "fx-" + fx;
+      const first = !slot.querySelector("img");
+      const effect = first ? "fade" : effects[Math.floor(Math.random() * effects.length)];
+      img.className = "fx-" + effect;
       slot.appendChild(img);
-      setTimeout(() => clearOld(slot, img), 1700);
+      if (!first) setTimeout(() => { if (img.parentElement === slot) clearOld(slot, img); }, 1700);
     };
-    img.onerror = () => { showing.delete(i); img.remove(); };
-    img.src = POOL[i];
+    img.onerror = () => {
+      pending.delete(slot);
+      showing.delete(i);
+    };
+    img.src = PHOTOS[i];
   }
 
-  function visible(slot){ return slot.offsetParent !== null; }
-
-  function sync(){
-    slots.forEach(slot => {
-      if (!visible(slot)){ clearOld(slot, null); return; }
-      if (!slot.querySelector("img")) show(slot, true);
+  function fillVisible(){
+    visible.forEach(slot => {
+      if (!slot.querySelector("img")) show(slot);
     });
   }
 
-  slots.forEach((slot, k) => {
-    const loop = () => {
-      setTimeout(() => {
-        if (visible(slot) && !document.hidden && !slot.closest(".ph").matches(":hover")){
-          show(slot, !slot.querySelector("img"));
+  function start(){
+    if ("IntersectionObserver" in window){
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries){
+          if (entry.isIntersecting && entry.target.offsetParent !== null) visible.add(entry.target);
+          else visible.delete(entry.target);
+          if (entry.target.offsetParent === null) clearOld(entry.target, null);
         }
-        loop();
-      }, 7000 + Math.random() * 8000);
-    };
-    setTimeout(loop, 1500 + k * 700);
-  });
+        fillVisible();
+      }, { rootMargin: "140px" });
+      slots.forEach(slot => observer.observe(slot));
+    } else {
+      const refresh = () => {
+        visible.clear();
+        slots.forEach(slot => {
+          if (slot.offsetParent !== null) visible.add(slot);
+          else clearOld(slot, null);
+        });
+        fillVisible();
+      };
+      addEventListener("resize", refresh);
+      refresh();
+    }
 
-  let rs;
-  addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(sync, 250); });
-  sync();
+    document.addEventListener("visibilitychange", fillVisible);
+    slots.forEach((slot, i) => {
+      const rotate = () => {
+        if (!calm.matches && !slot.closest(".ph").matches(":hover")) show(slot);
+        setTimeout(rotate, 7000 + Math.random() * 8000);
+      };
+      setTimeout(rotate, 8500 + i * 600);
+    });
+  }
+
+  const entry = document.getElementById("enter");
+  if (entry) entry.addEventListener("click", start, { once: true });
+  else start();
 })();

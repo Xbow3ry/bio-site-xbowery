@@ -2,10 +2,12 @@ document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dragstart", e => e.preventDefault());
 
 (function(){
-  const bar = document.querySelector(".win-bar");
-  const box = document.querySelector(".win-box");
-  bar.addEventListener("click", () => {
-    if (matchMedia("(max-width:900px)").matches) box.classList.toggle("min");
+  const toggle = document.getElementById("playerToggle");
+  const box = toggle.closest(".win-box");
+  toggle.addEventListener("click", () => {
+    const expanded = box.classList.toggle("expanded");
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.setAttribute("aria-label", expanded ? "Свернуть плеер" : "Развернуть плеер");
   });
 })();
 

@@ -37,10 +37,10 @@
 <div class="vignette"></div>
 
 <div class="fl win"><div class="win-box">
-  <div class="win-bar"><i></i><i></i><i></i><b>now playing</b></div>
+  <div class="win-bar"><i></i><i></i><i></i><b>now playing</b><button type="button" class="player-toggle" id="playerToggle" aria-controls="player" aria-expanded="false" aria-label="Развернуть плеер"></button></div>
   <div class="player" id="player">
         <div class="cover" id="cover">
-          <img id="coverImg" alt="" src="" onerror="this.style.display='none'">
+          <img id="coverImg" alt="" decoding="async" onerror="this.style.display='none'">
           <span class="bars"><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="meta">
@@ -95,7 +95,7 @@
           <div class="pv" aria-hidden="true">
             <div class="pv-cover" style="background-image:url(assets/bg/1.jpg)"></div>
             <div class="pv-body">
-              <div class="pv-av"><img src="assets/tg.jpg" alt="" onerror="this.remove()"></div>
+              <div class="pv-av"><img src="assets/tg.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()"></div>
               <div class="pv-txt">
                 <div class="pv-name">Xbowery</div>
                 <div class="pv-sub" id="tgSub"></div>
@@ -113,7 +113,7 @@
           <div class="pv" aria-hidden="true">
             <div class="pv-cover" style="background-image:url(assets/bg/5.jpg)"></div>
             <div class="pv-body">
-              <div class="pv-av"><img src="assets/steam.jpg" alt="" onerror="this.remove()"></div>
+              <div class="pv-av"><img src="assets/steam.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()"></div>
               <div class="pv-txt">
                 <div class="pv-name">Xbowery</div>
                 <div class="pv-sub" id="stSub">steamcommunity.com/id/Xbowery</div>

@@ -8,14 +8,15 @@
   el.focus({ preventScroll: true });
   if (matchMedia("(pointer:coarse)").matches) { document.getElementById("enterText").textContent = "tap to enter"; document.getElementById("enterRu").textContent = "коснись экрана, чтобы войти"; }
   const go = () => {
+    removeEventListener("keydown", key);
     el.classList.add("out");
     root.classList.remove("locked");
     behind.forEach(n => n.inert = false);
     setTimeout(() => el.remove(), 700);
   };
-  el.addEventListener("click", go);
-  addEventListener("keydown", function k(e){
-    if (!document.body.contains(el)) return removeEventListener("keydown", k);
-    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); }
-  });
+  el.addEventListener("click", go, { once: true });
+  function key(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); }
+  }
+  addEventListener("keydown", key);
 })();

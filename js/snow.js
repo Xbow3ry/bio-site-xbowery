@@ -4,7 +4,7 @@
   const ctx = c.getContext("2d");
   const card = document.querySelector(".card");
   let w, h, dpr, flakes = [], extra = [], settled = [];
-  let t = 0;
+  let t = 0, bounds = null, lastMeasure = -Infinity;
   const m = { x: -1e4, y: -1e4, vx: 0, vy: 0, last: 0 };
 
   function make(initial){
@@ -84,16 +84,19 @@
     ctx.fillRect(Math.round(x / dpr) * dpr, Math.round(y / dpr) * dpr, s, s);
   }
 
-  function frame(){
+  function frame(now = performance.now()){
     t += .01;
     ctx.clearRect(0, 0, w, h);
     const wind = Math.sin(t * .6) * .25 * dpr + .12 * dpr;
-    let r = null;
-    if (document.getElementById("enter")) settled.length = 0;
-    else if (card){
+    if (document.documentElement.classList.contains("locked")){
+      settled.length = 0;
+      bounds = null;
+    } else if (card && (!bounds || now - lastMeasure >= 100)){
       const b = card.getBoundingClientRect();
-      r = { top: b.top * dpr, left: b.left * dpr, right: b.right * dpr };
+      bounds = { top: b.top * dpr, left: b.left * dpr, right: b.right * dpr };
+      lastMeasure = now;
     }
+    const r = bounds;
     m.vx *= .85; m.vy *= .85;
 
     for (let i = 0; i < flakes.length; i++){
@@ -150,7 +153,8 @@
     m.x = nx; m.y = ny; m.last = now;
   }
 
-  addEventListener("resize", size);
+  addEventListener("resize", () => { bounds = null; size(); });
+  addEventListener("scroll", () => { bounds = null; }, { passive: true });
   addEventListener("pointermove", e => move(e.clientX, e.clientY), { passive: true });
   addEventListener("pointerdown", e => {
     move(e.clientX, e.clientY);
