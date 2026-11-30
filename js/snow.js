@@ -3,8 +3,9 @@
   const c = document.getElementById("snow");
   const ctx = c.getContext("2d");
   const card = document.querySelector(".card");
+  const terminal = document.getElementById("pc");
   let w, h, dpr, flakes = [], extra = [], settled = [];
-  let t = 0, bounds = null, lastMeasure = -Infinity;
+  let t = 0, bounds = null, lastMeasure = -Infinity, frameId = 0;
   const m = { x: -1e4, y: -1e4, vx: 0, vy: 0, last: 0 };
 
   function make(initial){
@@ -140,10 +141,11 @@
       draw(p.x, p.y, p.s, p.a * Math.min(1, p.life * 1.5));
     }
 
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   }
 
   function move(x, y){
+    if (terminal && !terminal.hidden) return;
     const nx = x * dpr, ny = y * dpr;
     const now = performance.now();
     if (m.x > -1e3 && now - m.last < 80){
@@ -157,12 +159,29 @@
   addEventListener("scroll", () => { bounds = null; }, { passive: true });
   addEventListener("pointermove", e => move(e.clientX, e.clientY), { passive: true });
   addEventListener("pointerdown", e => {
+    if (terminal && !terminal.hidden) return;
     move(e.clientX, e.clientY);
     if (e.target.closest("a,button,.bar")) return;
     burst(e.clientX * dpr, e.clientY * dpr);
   }, { passive: true });
   addEventListener("pointerup", e => { if (e.pointerType !== "mouse"){ m.x = m.y = -1e4; } });
   document.addEventListener("pointerleave", () => { m.x = m.y = -1e4; });
+  if (terminal){
+    new MutationObserver(() => {
+      if (!terminal.hidden){
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+        ctx.clearRect(0, 0, w, h);
+        settled.length = 0;
+        extra.length = 0;
+        bounds = null;
+        m.x = m.y = -1e4;
+        m.vx = m.vy = 0;
+      } else if (!frameId){
+        frameId = requestAnimationFrame(frame);
+      }
+    }).observe(terminal, { attributes: true, attributeFilter: ["hidden"] });
+  }
   size();
   frame();
 })();
