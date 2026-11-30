@@ -4,8 +4,10 @@
   const ctx = c.getContext("2d");
   const card = document.querySelector(".card");
   const terminal = document.getElementById("pc");
-  let w, h, dpr, flakes = [], extra = [], settled = [];
-  let t = 0, bounds = null, lastMeasure = -Infinity, frameId = 0;
+  const terminalWindow = terminal?.querySelector(".pc-win");
+  const profileSnow = [], terminalSnow = [];
+  let w, h, dpr, flakes = [], extra = [], settled = profileSnow;
+  let t = 0, surface = null, bounds = null, lastMeasure = -Infinity, surfaceChanged = 0;
   const m = { x: -1e4, y: -1e4, vx: 0, vy: 0, last: 0 };
 
   function make(initial){
@@ -38,7 +40,8 @@
     h = c.height = nh;
     const n = Math.min(Math.round(innerWidth * innerHeight / 14000), 120);
     flakes = Array.from({ length: n }, () => make(true));
-    settled = [];
+    profileSnow.length = 0;
+    terminalSnow.length = 0;
   }
 
   function burst(x, y){
@@ -73,7 +76,7 @@
     f.y += f.v + f.vy;
     f.x += wind + Math.sin(t * 2 + f.p) * f.sw * .3 + f.vx;
     if (r && Math.abs(f.vx) < .5 * dpr && f.vy > -0.2 && f.y >= r.top && f.y - f.v - f.vy < r.top && f.x > r.left && f.x < r.right && Math.random() < .7){
-      settled.push({ x: f.x, y: r.top - f.s, s: f.s, a: f.a, ox: f.x - r.left, life: 1, melt: .0008 + Math.random() * .001 });
+      settled.push({ x: f.x, y: r.top - f.s, s: f.s, a: f.a, offset: (f.x - r.left) / (r.right - r.left), life: 1, melt: .0008 + Math.random() * .001 });
       if (settled.length > 220) settled.shift();
       return true;
     }
@@ -85,19 +88,31 @@
     ctx.fillRect(Math.round(x / dpr) * dpr, Math.round(y / dpr) * dpr, s, s);
   }
 
+  function measureSurface(now){
+    const dialogOpen = terminalWindow && !terminal.hidden;
+    const next = dialogOpen ? terminalWindow : document.documentElement.classList.contains("locked") ? null : card;
+    if (surface !== next){
+      surface = next;
+      bounds = null;
+      surfaceChanged = now;
+      settled = surface === terminalWindow ? terminalSnow : profileSnow;
+      if (surface === terminalWindow) terminalSnow.length = 0;
+    }
+    if (!surface) return null;
+    const moving = dialogOpen && (now - surfaceChanged < 450 || terminal.classList.contains("hide"));
+    if (moving || !bounds || now - lastMeasure >= 100){
+      const b = surface.getBoundingClientRect();
+      bounds = { top: b.top * dpr, left: b.left * dpr, right: b.right * dpr, bottom: b.bottom * dpr };
+      lastMeasure = now;
+    }
+    return bounds;
+  }
+
   function frame(now = performance.now()){
     t += .01;
     ctx.clearRect(0, 0, w, h);
     const wind = Math.sin(t * .6) * .25 * dpr + .12 * dpr;
-    if (document.documentElement.classList.contains("locked")){
-      settled.length = 0;
-      bounds = null;
-    } else if (card && (!bounds || now - lastMeasure >= 100)){
-      const b = card.getBoundingClientRect();
-      bounds = { top: b.top * dpr, left: b.left * dpr, right: b.right * dpr };
-      lastMeasure = now;
-    }
-    const r = bounds;
+    const r = measureSurface(now);
     m.vx *= .85; m.vy *= .85;
 
     for (let i = 0; i < flakes.length; i++){
@@ -124,7 +139,7 @@
     for (let i = settled.length - 1; i >= 0; i--){
       const p = settled[i];
       p.life -= p.melt;
-      if (r){ p.x = r.left + p.ox; p.y = r.top - p.s; }
+      if (r){ p.x = r.left + p.offset * (r.right - r.left); p.y = r.top - p.s; }
       const dx = p.x - m.x, dy = p.y - m.y;
       if (dx * dx + dy * dy < 1600 * dpr * dpr || p.life <= 0){
         if (p.life > 0){
@@ -141,11 +156,13 @@
       draw(p.x, p.y, p.s, p.a * Math.min(1, p.life * 1.5));
     }
 
-    frameId = requestAnimationFrame(frame);
+    if (r && surface === terminalWindow){
+      ctx.clearRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
+    }
+    requestAnimationFrame(frame);
   }
 
   function move(x, y){
-    if (terminal && !terminal.hidden) return;
     const nx = x * dpr, ny = y * dpr;
     const now = performance.now();
     if (m.x > -1e3 && now - m.last < 80){
@@ -159,28 +176,14 @@
   addEventListener("scroll", () => { bounds = null; }, { passive: true });
   addEventListener("pointermove", e => move(e.clientX, e.clientY), { passive: true });
   addEventListener("pointerdown", e => {
-    if (terminal && !terminal.hidden) return;
     move(e.clientX, e.clientY);
-    if (e.target.closest("a,button,.bar")) return;
+    if (e.target.closest("a,button,.bar,.pc")) return;
     burst(e.clientX * dpr, e.clientY * dpr);
   }, { passive: true });
   addEventListener("pointerup", e => { if (e.pointerType !== "mouse"){ m.x = m.y = -1e4; } });
   document.addEventListener("pointerleave", () => { m.x = m.y = -1e4; });
-  if (terminal){
-    new MutationObserver(() => {
-      if (!terminal.hidden){
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-        ctx.clearRect(0, 0, w, h);
-        settled.length = 0;
-        extra.length = 0;
-        bounds = null;
-        m.x = m.y = -1e4;
-        m.vx = m.vy = 0;
-      } else if (!frameId){
-        frameId = requestAnimationFrame(frame);
-      }
-    }).observe(terminal, { attributes: true, attributeFilter: ["hidden"] });
+  if (terminalWindow && "ResizeObserver" in window){
+    new ResizeObserver(() => { if (surface === terminalWindow) bounds = null; }).observe(terminalWindow);
   }
   size();
   frame();
