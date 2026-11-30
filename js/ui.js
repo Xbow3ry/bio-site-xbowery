@@ -1,13 +1,58 @@
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("dragstart", e => e.preventDefault());
 
-document.querySelectorAll(".links .lw").forEach(wrap => {
-  const link = wrap.querySelector(".link");
-  const restore = () => wrap.classList.remove("pv-dismissed");
-  wrap.addEventListener("pointerleave", restore);
-  link.addEventListener("focus", () => { if (link.matches(":focus-visible")) restore(); });
-  link.addEventListener("click", () => wrap.classList.add("pv-dismissed"));
-});
+(function(){
+  const desktop = matchMedia("(min-width:901px)");
+  let opened = null;
+  let clicked = null;
+
+  function close(){
+    if (!opened) return;
+    opened.hidden = true;
+    opened = null;
+  }
+
+  function open(trigger){
+    if (!desktop.matches || clicked === trigger || document.hidden) return;
+    const preview = trigger.nextElementSibling;
+    if (opened === preview) return;
+    close();
+    preview.hidden = false;
+    opened = preview;
+  }
+
+  document.querySelectorAll(".links .link").forEach(trigger => {
+    trigger.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") open(trigger);
+    });
+    trigger.addEventListener("pointerleave", () => {
+      if (opened === trigger.nextElementSibling) close();
+    });
+    trigger.addEventListener("focus", () => {
+      if (trigger.matches(":focus-visible")) open(trigger);
+    });
+    trigger.addEventListener("blur", () => {
+      if (opened === trigger.nextElementSibling) close();
+    });
+    trigger.addEventListener("click", () => {
+      clicked = trigger;
+      close();
+    }, true);
+  });
+
+  document.addEventListener("pointermove", event => {
+    if (clicked && !clicked.contains(event.target)) clicked = null;
+  }, { passive: true });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Tab") clicked = null;
+    if (event.key === "Escape") close();
+  });
+  addEventListener("blur", close);
+  desktop.addEventListener("change", close);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) close();
+  });
+})();
 
 (function(){
   const toggle = document.getElementById("playerToggle");

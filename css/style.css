@@ -148,12 +148,12 @@ main{
 .pv{
   position:absolute;left:50%;bottom:calc(100% + 14px);
   width:272px;
-  transform:translate(-50%,8px) scale(.96);
-  opacity:0;pointer-events:none;
+  transform:translate(-50%,0);
+  pointer-events:none;
   background:#0f0f0f;
   border:1px solid var(--line-strong);
   box-shadow:0 24px 60px rgba(0,0,0,.8);
-  transition:opacity .25s,transform .25s;
+  animation:preview-in .22s ease both;
   z-index:10;
 }
 .pv::after{
@@ -161,11 +161,11 @@ main{
   background:#0f0f0f;border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);
   transform:translate(-50%,-5px) rotate(45deg);
 }
-@media (hover:hover){
-  .lw:not(.pv-dismissed):hover .pv{opacity:1;transform:translate(-50%,0) scale(1)}
+.pv[hidden]{display:none}
+@keyframes preview-in{
+  from{opacity:0;transform:translate(-50%,8px) scale(.96)}
+  to{opacity:1;transform:translate(-50%,0) scale(1)}
 }
-.links:not(:has(.lw:hover)) .lw:not(.pv-dismissed) .link:focus-visible + .pv{opacity:1;transform:translate(-50%,0) scale(1)}
-.lw.pv-dismissed .pv{transition:none}
 .pv-cover{height:84px;background-size:cover;background-position:center;filter:grayscale(1) brightness(.7)}
 .pv-body{display:flex;gap:12px;padding:0 14px 14px;margin-top:-28px;position:relative}
 .pv-av{
