@@ -1,17 +1,77 @@
 (function(){
+  const html = document.documentElement;
+  const behind = Array.from(document.querySelectorAll("main,.fl.win,.scatter"));
+  const calm = matchMedia("(prefers-reduced-motion:reduce)");
+
+  function setupTerminal(root, trigger, onOpen, onClose){
+    const closeBtn = root.querySelector(".pc-x");
+    const open = () => {
+      if (!root.hidden || html.classList.contains("pc-lock") || html.classList.contains("locked")) return;
+      root.hidden = false;
+      html.classList.add("pc-lock");
+      behind.forEach(node => node.inert = true);
+      onOpen();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!root.hidden && !root.classList.contains("hide")) root.classList.add("show");
+      }));
+      closeBtn.focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (root.hidden || root.classList.contains("hide")) return;
+      onClose?.();
+      root.classList.add("hide");
+      root.classList.remove("show");
+      setTimeout(() => {
+        root.hidden = true;
+        root.classList.remove("hide", "run", "done");
+        behind.forEach(node => node.inert = false);
+        html.classList.remove("pc-lock");
+        trigger.focus({ preventScroll: true });
+      }, calm.matches ? 0 : 320);
+    };
+    trigger.addEventListener("click", open);
+    root.addEventListener("click", event => {
+      if (event.target.closest("[data-close]")) close();
+    });
+    root.addEventListener("keydown", event => {
+      if (event.key === "Escape"){
+        event.preventDefault();
+        close();
+      } else if (event.key === "Tab"){
+        const items = root.querySelectorAll(".pc-x, summary, details[open] a[href]");
+        const edge = event.shiftKey ? items[0] : items[items.length - 1];
+        if (document.activeElement === edge){
+          event.preventDefault();
+          (event.shiftKey ? items[items.length - 1] : items[0]).focus();
+        }
+      }
+    });
+    return open;
+  }
+
+  const projects = document.getElementById("projects");
+  const projectsOpen = document.getElementById("projectsOpen");
+  const openProjects = setupTerminal(projects, projectsOpen, () => {
+    projects.querySelectorAll("details[open]").forEach(project => project.open = false);
+    projects.querySelector(".pc-body").scrollTop = 0;
+  });
+  const openLinkedProjects = () => {
+    if (location.hash === "#projects") openProjects();
+  };
+  addEventListener("hashchange", openLinkedProjects);
+  document.getElementById("enter")?.addEventListener("click", () => requestAnimationFrame(openLinkedProjects));
+  document.addEventListener("DOMContentLoaded", openLinkedProjects);
+
   const openBtn = document.getElementById("pcOpen");
   const root = document.getElementById("pc");
   if (!openBtn || !root || typeof PC === "undefined") return;
 
-  const html = document.documentElement;
   const body = document.getElementById("pcBody");
   const typed = document.getElementById("pcTyped");
   const caret = document.getElementById("pcCaret");
   const info = document.getElementById("pcInfo");
   const ph = document.getElementById("pcPh");
   const end = document.getElementById("pcEnd");
-  const behind = Array.from(document.querySelectorAll("main,.fl.win,.scatter"));
-  const calm = matchMedia("(prefers-reduced-motion:reduce)");
   const CMD = "neofetch";
 
   const el = (tag, cls, text) => {
@@ -97,39 +157,9 @@
     later(() => root.classList.add("done"), t);
   };
 
-  let last = null;
-  const open = () => {
-    if (!root.hidden) return;
-    last = document.activeElement;
-    root.hidden = false;
+  setupTerminal(root, openBtn, () => {
     loadPhotos();
-    html.classList.add("pc-lock");
-    behind.forEach(n => n.inert = true);
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("show")));
-    root.querySelector(".pc-x").focus({ preventScroll: true });
     play();
-  };
-
-  const close = () => {
-    if (root.hidden || root.classList.contains("hide")) return;
-    stop();
-    root.classList.add("hide");
-    root.classList.remove("show");
-    behind.forEach(n => n.inert = false);
-    html.classList.remove("pc-lock");
-    setTimeout(() => {
-      root.hidden = true;
-      root.classList.remove("hide", "run", "done");
-      (last || openBtn).focus({ preventScroll: true });
-    }, calm.matches ? 0 : 320);
-  };
-
-  openBtn.addEventListener("click", open);
-  root.addEventListener("click", e => { if (e.target.closest("[data-close]")) close(); });
-  addEventListener("keydown", e => {
-    if (root.hidden) return;
-    if (e.key === "Escape"){ e.preventDefault(); close(); }
-    else if (e.key === "Tab"){ e.preventDefault(); root.querySelector(".pc-x").focus(); }
-  });
+  }, stop);
   end.addEventListener("click", play);
 })();

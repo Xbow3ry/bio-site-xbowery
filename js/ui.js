@@ -80,12 +80,3 @@ document.addEventListener("dragstart", e => e.preventDefault());
     }
   });
 })();
-
-(function(){
-  function openProjects(){
-    if (location.hash === "#projects") document.getElementById("projects-list").open = true;
-  }
-
-  window.addEventListener("hashchange", openProjects);
-  openProjects();
-})();

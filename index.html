@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Pirata+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div class="collage" aria-hidden="true">
@@ -83,20 +83,7 @@
         <div class="row"><span class="k">city</span><span class="v">spb</span></div>
         <div class="row"><span class="k">student</span><span class="v">2nd year</span></div>
         <button type="button" class="row pc-row" id="pcOpen" aria-haspopup="dialog"><span class="k">pc</span><span class="v">i3-12100 / 3060 Ti<i class="pc-cur"></i></span></button>
-        <details class="projects" id="projects-list">
-          <summary class="row"><span class="k">Проекты</span><span class="project-toggle" aria-hidden="true"></span></summary>
-          <ul class="project-links">
-            <li>
-              <a href="https://maks3592.github.io/lunodealcard/" target="_blank" rel="noopener">LunoDealCard</a>
-              <a href="https://github.com/maks3592/lunodealcard" target="_blank" rel="noopener" aria-label="LunoDealCard на GitHub">GitHub</a>
-            </li>
-            <li>
-              <a href="https://maks3592.github.io/realistic-sprint-simulator/" target="_blank" rel="noopener">Realistic Sprint Simulator</a>
-              <a href="https://github.com/maks3592/realistic-sprint-simulator" target="_blank" rel="noopener" aria-label="Realistic Sprint Simulator на GitHub">GitHub</a>
-            </li>
-          </ul>
-          <p class="projects-note">Если один из сайтов не открывается, попробуй отключить VPN.</p>
-        </details>
+        <button type="button" class="row pc-row" id="projectsOpen" lang="en" aria-haspopup="dialog" aria-controls="projects"><span class="k">projects</span><span class="v" aria-hidden="true">ls<i class="pc-cur"></i></span></button>
       </div>
 
       <nav class="links" id="links">
@@ -175,14 +162,53 @@
   </div>
 </div>
 
+<div class="pc" id="projects" lang="en" hidden>
+  <div class="pc-back" data-close></div>
+  <div class="pc-win" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+    <div class="win-bar pc-bar"><i></i><i></i><i></i><b id="projectsTitle">projects</b><button type="button" class="pc-x" data-close aria-label="Close"><span></span></button></div>
+    <div class="pc-body">
+      <div class="pc-cmd"><span class="pc-ps">xbowery@pc</span><span class="pc-pd">:~$</span> ls projects</div>
+      <div class="project-list">
+        <details name="project">
+          <summary>LunoDealCard</summary>
+          <div class="project-details">
+            <div>
+              <p>A card game you can play in your browser. Take on a bot one-on-one, play 2v2, or go for a quick Turbo match.</p>
+              <div class="project-links">
+                <a href="https://maks3592.github.io/lunodealcard/" target="_blank" rel="noopener">Play</a>
+                <a href="https://github.com/maks3592/lunodealcard" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <img src="assets/projects/luno.webp" width="640" height="400" alt="A LunoDealCard match in progress" loading="lazy" decoding="async">
+          </div>
+        </details>
+        <details name="project">
+          <summary>Realistic Sprint Simulator</summary>
+          <div class="project-details">
+            <div>
+              <p>A sprint game for Android. Find your rhythm, pace yourself, and try to beat your best time.</p>
+              <div class="project-links">
+                <a href="https://maks3592.github.io/realistic-sprint-simulator/" target="_blank" rel="noopener">Visit site</a>
+                <a href="https://github.com/maks3592/realistic-sprint-simulator" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <img src="assets/projects/sprint.webp" width="260" height="563" alt="A race in Realistic Sprint Simulator" loading="lazy" decoding="async">
+          </div>
+        </details>
+      </div>
+      <p class="projects-note">If either site won't load, try turning off your VPN.</p>
+    </div>
+  </div>
+</div>
+
 <!--noindex-->
 <button class="enter" id="enter" aria-label="Войти"><span class="enter-nick">Xbowery</span><span class="enter-cta"><span id="enterText">click to enter</span><i></i></span><span class="enter-ru" id="enterRu">нажми, чтобы войти</span></button>
 <!--/noindex-->
 
 <script src="js/config.js"></script>
-<script src="js/ui.js?v=4"></script>
+<script src="js/ui.js?v=5"></script>
 <script src="js/profile.js"></script>
-<script src="js/pc.js"></script>
+<script src="js/pc.js?v=2"></script>
 <script src="js/counter.js"></script>
 <script src="js/background.js"></script>
 <script src="js/enter.js"></script>
