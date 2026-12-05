@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Pirata+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="collage" aria-hidden="true">
@@ -83,6 +83,20 @@
         <div class="row"><span class="k">city</span><span class="v">spb</span></div>
         <div class="row"><span class="k">student</span><span class="v">2nd year</span></div>
         <button type="button" class="row pc-row" id="pcOpen" aria-haspopup="dialog"><span class="k">pc</span><span class="v">i3-12100 / 3060 Ti<i class="pc-cur"></i></span></button>
+        <details class="projects" id="projects-list">
+          <summary class="row"><span class="k">Проекты</span><span class="project-toggle" aria-hidden="true"></span></summary>
+          <ul class="project-links">
+            <li>
+              <a href="https://maks3592.github.io/lunodealcard/" target="_blank" rel="noopener">LunoDealCard</a>
+              <a href="https://github.com/maks3592/lunodealcard" target="_blank" rel="noopener" aria-label="LunoDealCard на GitHub">GitHub</a>
+            </li>
+            <li>
+              <a href="https://maks3592.github.io/realistic-sprint-simulator/" target="_blank" rel="noopener">Realistic Sprint Simulator</a>
+              <a href="https://github.com/maks3592/realistic-sprint-simulator" target="_blank" rel="noopener" aria-label="Realistic Sprint Simulator на GitHub">GitHub</a>
+            </li>
+          </ul>
+          <p class="projects-note">Если один из сайтов не открывается, попробуй отключить VPN.</p>
+        </details>
       </div>
 
       <nav class="links" id="links">
@@ -166,7 +180,7 @@
 <!--/noindex-->
 
 <script src="js/config.js"></script>
-<script src="js/ui.js?v=3"></script>
+<script src="js/ui.js?v=4"></script>
 <script src="js/profile.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/counter.js"></script>

@@ -488,3 +488,25 @@ html.pc-lock,html.pc-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .pc-win,.pc-back,.ln.on,.pc-fig{transition:none!important}
 }
+
+.projects summary{align-items:center;cursor:pointer;list-style:none;animation-delay:0s}
+.projects summary::-webkit-details-marker{display:none}
+.projects .k::after{content:none}
+.project-toggle{
+  width:7px;height:7px;margin-inline-end:3px;
+  border-right:1px solid currentColor;border-bottom:1px solid currentColor;
+  color:var(--dim);transform:rotate(45deg);
+}
+.projects[open] .project-toggle{transform:rotate(225deg)}
+.projects summary:hover .k,.project-links a:hover{color:var(--accent)}
+.projects summary:focus-visible,.project-links a:focus-visible{outline:1px solid var(--accent)}
+.project-links{list-style:none;padding:5px 0 0}
+.project-links li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.project-links a{
+  padding:7px 0;
+  color:var(--text);
+  font-size:12px;
+  text-underline-offset:3px;
+}
+.project-links a + a,.projects-note{color:var(--dim)}
+.projects-note{padding:4px 0 10px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}
