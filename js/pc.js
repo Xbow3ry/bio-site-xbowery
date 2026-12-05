@@ -85,7 +85,7 @@
   const add = n => { n.classList.add("ln"); info.appendChild(n); lines.push(n); return n; };
 
   const head = el("div", "pc-head");
-  head.append(el("b", null, "xbowery"), el("span", "pc-at", "@"), el("b", null, "pc"));
+  head.append(el("b", null, "Xbow3ry"), el("span", "pc-at", "@"), el("b", null, "pc"));
   add(head);
   add(el("div", "pc-rule", "-".repeat(10)));
 
